@@ -1,15 +1,16 @@
 {
   "name": "binus-hailing",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "packageManager": "bun@1.3.6",
+  "workspaces": [
+    "packages/*"
+  ],
   "devDependencies": {
-    "@types/bun": "latest"
+    "turbo": "^2"
   },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
-  "dependencies": {
-    "web3": "^4.16.0"
+  "scripts": {
+    "build": "turbo build",
+    "test": "turbo test",
+    "dev": "turbo dev"
   }
 }
