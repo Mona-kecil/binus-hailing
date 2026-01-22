@@ -50,9 +50,9 @@ export const RideStatus = {
   Requested: 0,
   Accepted: 1,
   Funded: 2,
-  InProgress: 3,
-  Completed: 4,
-  Confirmed: 5,
+  Started: 3,
+  CompletedByDriver: 4,
+  Finalized: 5,
   Cancelled: 6,
 } as const;
 
@@ -60,9 +60,9 @@ export const RideStatusLabels: Record<number, string> = {
   0: 'Requested',
   1: 'Accepted',
   2: 'Funded',
-  3: 'In Progress',
-  4: 'Completed',
-  5: 'Confirmed',
+  3: 'Started',
+  4: 'Awaiting Confirmation',
+  5: 'Finalized',
   6: 'Cancelled',
 };
 
@@ -193,8 +193,8 @@ class Web3Service {
   async getTotalRides(): Promise<number> {
     if (!this.contract) throw new Error('Not connected');
     try {
-      const count = await this.contract.methods.rideCounter().call();
-      return Number(count);
+      const count = await this.contract.methods.getRideIdCounter().call();
+      return Number(count) - 1; // Counter starts at 1, so total rides = counter - 1
     } catch {
       return 0;
     }
@@ -203,9 +203,10 @@ class Web3Service {
   async getAllRides(): Promise<Ride[]> {
     if (!this.contract) throw new Error('Not connected');
     try {
-      const totalRides = await this.getTotalRides();
+      const rideCounter = await this.contract.methods.getRideIdCounter().call();
+      const maxRideId = Number(rideCounter) - 1;
       const rides: Ride[] = [];
-      for (let i = 1; i <= totalRides; i++) {
+      for (let i = 1; i <= maxRideId; i++) {
         try {
           const ride = await this.getRide(i);
           rides.push(ride);

@@ -65,6 +65,9 @@ contract BinusHailing {
     mapping(address => uint256[]) public driverRides;
     mapping(uint256 => uint256) public escrowBalance;
     
+    address[] public driverAddresses;
+    mapping(address => bool) public isDriverRegistered;
+    
     uint256 private rideIdCounter = 1;
     address public contractOwner;
     uint256 public platformFeePercentage = 5;
@@ -174,7 +177,7 @@ contract BinusHailing {
         uint256 _pricePerKm
     ) public {
         require(
-            drivers[msg.sender].driverAddress == address(0),
+            !isDriverRegistered[msg.sender],
             "Driver already registered"
         );
         require(bytes(_name).length > 0, "Name cannot be empty");
@@ -190,6 +193,9 @@ contract BinusHailing {
             isActive: true,
             registrationTime: block.timestamp
         });
+        
+        driverAddresses.push(msg.sender);
+        isDriverRegistered[msg.sender] = true;
         
         emit DriverRegistered(
             msg.sender,
@@ -472,6 +478,14 @@ contract BinusHailing {
     
     function getRideIdCounter() public view returns (uint256) {
         return rideIdCounter;
+    }
+    
+    function getAllDriverAddresses() public view returns (address[] memory) {
+        return driverAddresses;
+    }
+    
+    function getDriverCount() public view returns (uint256) {
+        return driverAddresses.length;
     }
     
     function setPlatformFee(uint256 _newFeePercentage) public onlyOwner {

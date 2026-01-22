@@ -48,6 +48,9 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
         case 'fund':
           await web3Service.fundRide(Number(ride.rideId), web3Service.formatWei(ride.totalPrice));
           break;
+        case 'start':
+          await web3Service.startRide(Number(ride.rideId));
+          break;
         case 'complete':
           await web3Service.completeRide(Number(ride.rideId));
           break;
@@ -69,9 +72,10 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
   const getActionButton = (ride: Ride) => {
     const isLoading = actionLoading === Number(ride.rideId);
     const btnClass = "px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50";
+    const status = Number(ride.status);
     
     // Status 0: Requested - Driver can Accept
-    if (ride.status === 0 && !isRider(ride)) {
+    if (status === 0 && !isRider(ride)) {
       return (
         <button
           onClick={() => handleAction('accept', ride)}
@@ -84,7 +88,7 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
     }
     
     // Status 1: Accepted - Rider can Fund
-    if (ride.status === 1 && isRider(ride)) {
+    if (status === 1 && isRider(ride)) {
       return (
         <button
           onClick={() => handleAction('fund', ride)}
@@ -96,9 +100,21 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
       );
     }
     
-    // Status 2: Funded - Driver can Start (handled by contract as part of flow)
-    // Status 3: In Progress - Driver can Complete
-    if ((ride.status === 2 || ride.status === 3) && isDriver(ride)) {
+    // Status 2: Funded - Driver can Start
+    if (status === 2 && isDriver(ride)) {
+      return (
+        <button
+          onClick={() => handleAction('start', ride)}
+          disabled={isLoading}
+          className={`${btnClass} bg-purple-500 text-white hover:bg-purple-600`}
+        >
+          {isLoading ? '...' : 'Start Ride'}
+        </button>
+      );
+    }
+    
+    // Status 3: Started - Driver can Complete
+    if (status === 3 && isDriver(ride)) {
       return (
         <button
           onClick={() => handleAction('complete', ride)}
@@ -110,15 +126,15 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
       );
     }
     
-    // Status 4: Completed - Rider can Confirm
-    if (ride.status === 4 && isRider(ride)) {
+    // Status 4: CompletedByDriver - Rider can Confirm (finalizes and releases funds)
+    if (status === 4 && isRider(ride)) {
       return (
         <button
           onClick={() => handleAction('confirm', ride)}
           disabled={isLoading}
           className={`${btnClass} bg-emerald-500 text-white hover:bg-emerald-600`}
         >
-          {isLoading ? '...' : 'Confirm'}
+          {isLoading ? '...' : 'Confirm Arrival'}
         </button>
       );
     }
@@ -175,8 +191,8 @@ export function RideList({ account, refreshTrigger, onRefresh }: Props) {
                     {web3Service.formatWei(ride.totalPrice)} ETH
                   </td>
                   <td className="py-3 px-2">
-                    <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded ${statusStyles[ride.status] || 'bg-stone-100 text-stone-600'}`}>
-                      {RideStatusLabels[ride.status]}
+                    <span className={`inline-block px-2 py-0.5 text-xs font-medium rounded ${statusStyles[Number(ride.status)] || 'bg-stone-100 text-stone-600'}`}>
+                      {RideStatusLabels[Number(ride.status)]}
                     </span>
                   </td>
                   <td className="py-3 px-2">
