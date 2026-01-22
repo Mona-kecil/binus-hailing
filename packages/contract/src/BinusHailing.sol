@@ -215,6 +215,26 @@ contract BinusHailing {
         return drivers[_driverAddress].isActive;
     }
     
+    /**
+     * @dev Deactivate driver registration
+     * @notice Driver can only deactivate if they have no active rides
+     */
+    function deactivateDriver() public {
+        require(drivers[msg.sender].isActive, "Driver not active");
+        
+        // Check for active rides
+        uint256[] memory myRides = driverRides[msg.sender];
+        for (uint256 i = 0; i < myRides.length; i++) {
+            RideStatus status = rides[myRides[i]].status;
+            require(
+                status == RideStatus.Finalized || status == RideStatus.Cancelled,
+                "Cannot deactivate with active rides"
+            );
+        }
+        
+        drivers[msg.sender].isActive = false;
+    }
+    
     // ==================== B. FUNGSI PEMESANAN PERJALANAN ====================
     
     function requestRide(

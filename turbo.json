@@ -1,16 +1,24 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": ["PRIVATE_KEY", "SEPOLIA_RPC_URL", "VITE_CONTRACT_ADDRESS", "VITE_RPC_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["out/**"]
+      "outputs": ["out/**"],
+      "passThroughEnv": ["PRIVATE_KEY", "SEPOLIA_RPC_URL", "VITE_CONTRACT_ADDRESS", "VITE_RPC_URL"]
     },
     "test": {
-      "dependsOn": ["build"]
+      "dependsOn": ["build"],
+      "passThroughEnv": ["PRIVATE_KEY", "SEPOLIA_RPC_URL"]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["PRIVATE_KEY", "SEPOLIA_RPC_URL", "VITE_CONTRACT_ADDRESS", "VITE_RPC_URL"]
+    },
+    "deploy": {
+      "dependsOn": ["build"],
+      "passThroughEnv": ["PRIVATE_KEY", "SEPOLIA_RPC_URL"]
     }
   }
 }

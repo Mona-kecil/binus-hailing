@@ -3,7 +3,8 @@
   "private": true,
   "packageManager": "bun@1.3.6",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "devDependencies": {
     "turbo": "^2"
